@@ -36,6 +36,15 @@
       "adult": true,
       "description": "推特涩涩（PeKtino.com）：X/Twitter 视频站。按时间（全部/每日/每周/每月）与点赞排序浏览，播放取 video.twimg.com 直链。",
       "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twss.idjplugin"
+    },
+    {
+      "id": "com.idj.heiliao",
+      "name": "黑料网",
+      "version": "1.0.0",
+      "type": "video",
+      "adult": true,
+      "description": "黑料网：网红明星黑料吃瓜爆料聚合，每日更新。主站 heiliao.com（需 VPN），国内镜像自动容灾。",
+      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/heiliao.idjplugin"
     }
   ]
 }
