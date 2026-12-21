@@ -1,0 +1,41 @@
+{
+  "name": "推特视频合集",
+  "plugins": [
+    {
+      "id": "com.idj.twixive",
+      "name": "TwiXive 视频排行榜",
+      "version": "1.0.0",
+      "type": "video",
+      "adult": false,
+      "description": "TwiXive（X/Twitter 视频排行）视频源：24小时/3天/7天排行、正在流行、最新收录。播放取详情页 <video> 直链。",
+      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twixive.idjplugin"
+    },
+    {
+      "id": "com.idj.tw55app",
+      "name": "推特55APP",
+      "version": "1.0.0",
+      "type": "video",
+      "adult": true,
+      "description": "推特55APP：X/Twitter 视频应用后端（动态 .work 域名 + 游客登录 + AES 加密接口）。分类、排行、搜索、播放。",
+      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/tw55app.idjplugin"
+    },
+    {
+      "id": "com.idj.twapp",
+      "name": "推特APP",
+      "version": "1.0.0",
+      "type": "video",
+      "adult": true,
+      "description": "推特APP：X/Twitter 视频应用后端（动态 .work 域名 + 游客登录 + AES 加密接口）。分类、排行、搜索、播放直链。",
+      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twapp.idjplugin"
+    },
+    {
+      "id": "com.idj.twss",
+      "name": "推特涩涩",
+      "version": "1.0.0",
+      "type": "video",
+      "adult": true,
+      "description": "推特涩涩（PeKtino.com）：X/Twitter 视频站。按时间（全部/每日/每周/每月）与点赞排序浏览，播放取 video.twimg.com 直链。",
+      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twss.idjplugin"
+    }
+  ]
+}

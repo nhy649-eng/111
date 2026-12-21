@@ -1,0 +1,43 @@
+{
+  "manifest": {
+    "adult": false,
+    "author": {
+      "contact": "twixive.net",
+      "name": "community"
+    },
+    "capabilities": [
+      "home",
+      "category",
+      "detail",
+      "play"
+    ],
+    "description": "TwiXive（X/Twitter 视频排行）视频源：24小时/3天/7天排行、正在流行、最新收录。播放取详情页 <video> 直链。",
+    "entry": "main.js",
+    "id": "com.idj.twixive",
+    "minAppVersion": "1.5",
+    "name": "TwiXive 视频排行榜",
+    "permissions": {
+      "http": [
+        "twixive.net",
+        "video.twimg.com",
+        "images.weserv.nl",
+        "pbs.twimg.com"
+      ],
+      "media": [
+        "images.weserv.nl",
+        "pbs.twimg.com"
+      ]
+    },
+    "schema": 1,
+    "type": "video",
+    "version": "1.0.0",
+    "integrity": {
+      "files": {
+        "main.js": "sha256-THLIlzdUB+NGQoaz8wmxOGmguWfbZIq4t0Pe01IwMDw="
+      }
+    }
+  },
+  "files": {
+    "main.js": "// TwiXive 视频排行榜 (https://twixive.net) — iDuanJu video 插件\n// 规则来源：Legado 书源 TwiXive.json（已验证，以这份为准）\n//  - 列表：SSR 排行页，卡片 div[data-video-card-id]，每页 50 条，站点无翻页、无站内搜索\n//  - 详情：/video/{id}，解析 <video> 元素\n//  - 播放：<video src> 直链（video.twimg.com 的 mp4），Referer 必须是 https://x.com/\n//    video.twimg.com 对 Referer=twixive.net 一律返回 403；不要用 /api/videos/{id}，\n//    新版注释已证实它对部分视频返回 {\"error\":\"Forbidden\"}\n//  - 封面走 images.weserv.nl 代理（pbs.twimg.com 直连在部分网络会超时）\n//  - 不提供 search 导出：站点没有站内搜索接口\n\nconst BASE = 'https://twixive.net';\nconst UA = 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';\nconst HEADERS = { 'User-Agent': UA, 'Accept-Language': 'ja,en;q=0.8', 'Referer': 'https://x.com/' };\nconst PLAY_HEADERS = { 'Referer': 'https://x.com/', 'User-Agent': UA };\n\n// 5 个发现列表：站点无翻页，每页 50 条，hasMore 恒为 false\nconst CATS = [\n  { id: '24h', name: '24小时排行', path: '/ranking/24h' },\n  { id: '3days', name: '3天排行', path: '/ranking/3days' },\n  { id: '7days', name: '7天排行', path: '/ranking/7days' },\n  { id: 'trend', name: '正在流行', path: '/trend/videos' },\n  { id: 'new', name: '最新收录', path: '/new' }\n];\n\n// 墙钟预算：单次能力调用 30 秒判死；列表/详情 12 秒、播放 18 秒，到点主动抛 E_TIMEOUT\nconst LIST_BUDGET_MS = 12000;\nconst PLAY_BUDGET_MS = 18000;\nconst REQ_TIMEOUT_MS = 8000;\n\nfunction clean(s) {\n  return String(s || '')\n    .replace(/<[^>]+>/g, '')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\n// 封面统一走 weserv 代理并限宽 480；data: 占位图直接丢弃\nfunction proxiedCover(src) {\n  if (!src) return '';\n  const u = String(src).trim();\n  if (/^data:/i.test(u)) return '';\n  const abs = host.url.resolve(BASE, u);\n  return 'https://images.weserv.nl/?url=' + encodeURIComponent(abs) + '&w=480';\n}\n\nasync function getText(url) {\n  let r;\n  try {\n    r = await host.http.request({ url: url, method: 'GET', headers: HEADERS, timeout: REQ_TIMEOUT_MS });\n  } catch (e) {\n    if (e && e.code) throw e;\n    throw host.error('E_NETWORK', '请求失败：' + url);\n  }\n  if (!r) throw host.error('E_NETWORK', '请求无响应：' + url);\n  if (r.status === 404) throw host.error('E_NOT_FOUND', '页面不存在');\n  if (r.status === 429) throw host.error('E_RATE_LIMIT', '站点限流（429），请稍后再试');\n  if (r.status >= 400) throw host.error('E_HTTP', '站点返回 HTTP ' + r.status);\n  return r.body || '';\n}\n\n// 卡片级解析：一个块内绑定 id/标题/封面，避免全文匹配跨卡片错位\nfunction parseCards(html) {\n  const doc = host.html.parse(html, BASE);\n  const out = [];\n  const seen = {};\n  for (const card of doc.select('div[data-video-card-id]')) {\n    const vid = card.attr('data-video-card-id');\n    if (!vid || seen[vid]) continue;\n    seen[vid] = 1;\n\n    // 用户名：a[href^=\"/user/\"] span 第一个；作者：同一个链接里 span 最后一个（@ 名）\n    // 注：属性值用双引号——冒烟 mock 的选择器解析只去双引号，单引号会被当成值的一部分；\n    // 真机 jsoup 两种引号都支持，语义不变\n    const spans = card.select('a[href^=\"/user/\"] span');\n    const user = spans.length ? clean(spans[0].text()) : '';\n    const handle = spans.length ? clean(spans[spans.length - 1].text()) : '';\n    if (!user) continue;\n\n    // 排名徽章的数字，去掉 # 与空白，前缀 #n\n    const badge = card.selectFirst('.ranking-thumbnail-rank-badge');\n    const rank = badge ? clean(badge.text()).replace(/[#\\s]/g, '') : '';\n    const title = (rank ? '#' + rank + ' ' : '') + user;\n\n    const img = card.selectFirst('img.ranking-thumbnail-image');\n    const cover = img ? proxiedCover(img.attr('src') || img.attr('data-src')) : '';\n\n    out.push({\n      id: String(vid),\n      title: title.slice(0, 200),\n      author: handle,\n      cover: cover,\n      intro: '视频 ID：' + vid\n    });\n  }\n  return out;\n}\n\nasync function home() {\n  return {\n    categories: CATS.map(function (c, i) {\n      return { id: c.id, name: c.name, isHome: i === 0 };\n    })\n  };\n}\n\nasync function category(arg) {\n  const a = arg || {};\n  const id = String(a.id || '24h');\n  const page = Math.max(1, parseInt(a.page, 10) || 1);\n  if (page > 1) return { items: [], hasMore: false };\n  let cat = null;\n  for (let i = 0; i < CATS.length; i++) {\n    if (CATS[i].id === id) { cat = CATS[i]; break; }\n  }\n  if (!cat) throw host.error('E_NOT_FOUND', '未知分类：' + id);\n  const dl = Date.now() + LIST_BUDGET_MS;\n  const html = await getText(BASE + cat.path);\n  if (Date.now() > dl) throw host.error('E_TIMEOUT', '站点响应太慢');\n  const items = parseCards(html);\n  if (!items.length) throw host.error('E_PARSE', '列表为空：页面结构可能变了');\n  host.log('[twixive] category=' + id + ' cards=' + items.length);\n  return { items: items.slice(0, 500), hasMore: false };\n}\n\nasync function detail(arg) {\n  const a = arg || {};\n  const id = String(a.id || '').trim();\n  if (!id) throw host.error('E_NOT_FOUND', '缺少视频 ID');\n  const dl = Date.now() + LIST_BUDGET_MS;\n  const html = await getText(BASE + '/video/' + encodeURIComponent(id));\n  if (Date.now() > dl) throw host.error('E_TIMEOUT', '站点响应太慢');\n  const doc = host.html.parse(html, BASE);\n  const video = doc.selectFirst('video');\n  if (!video) throw host.error('E_NOT_FOUND', '视频不存在或已删除');\n  const watchId = video.attr('data-watch-id') || id;\n  const aria = clean(video.attr('aria-label') || '').replace('の動画', '').trim();\n  const titleEl = doc.selectFirst('title');\n  let title = titleEl ? clean(titleEl.text()).replace(/\\s*\\|\\s*TwiXive\\s*$/, '').trim() : '';\n  if (!title) title = aria;\n  if (!title) title = '视频 ' + watchId;\n  const poster = video.attr('poster') || '';\n  return {\n    title: title.slice(0, 200),\n    cover: proxiedCover(poster),\n    author: aria,\n    desc: '视频 ID：' + watchId,\n    lines: [{\n      name: '正片',\n      episodes: [{ id: String(watchId), name: '正片 · ' + title.slice(0, 200) }]\n    }]\n  };\n}\n\nasync function play(arg) {\n  const a = arg || {};\n  const vid = String(a.episodeId || a.id || '').trim();\n  if (!vid) throw host.error('E_NOT_FOUND', '缺少视频 ID');\n  const dl = Date.now() + PLAY_BUDGET_MS;\n  const html = await getText(BASE + '/video/' + encodeURIComponent(vid));\n  if (Date.now() > dl) throw host.error('E_TIMEOUT', '站点响应太慢');\n  const doc = host.html.parse(html, BASE);\n  const video = doc.selectFirst('video');\n  let src = '';\n  if (video) {\n    src = video.attr('src') || '';\n    if (!src) {\n      const source = video.selectFirst('source');\n      if (source) src = source.attr('src') || '';\n    }\n  }\n  if (!src) throw host.error('E_PARSE', '未找到播放地址，页面结构可能变了');\n  src = String(src).trim();\n  if (src.indexOf('//') === 0) src = 'https:' + src;\n  // 宿主只认公网 https（443 或无端口）、无凭证的流地址，不合格的会被静默丢弃；\n  // 这里先验一遍，不合格直接报可读的错，别让用户对着播放器干瞪眼\n  const m = /^https:\\/\\/([^\\/:?#@]+)(?::(\\d+))?/i.exec(src);\n  if (!m) throw host.error('E_PARSE', '播放地址不是公网 HTTPS 直链');\n  if (src.indexOf('@') >= 0 && src.indexOf('@') < src.indexOf('/', 8)) {\n    throw host.error('E_PARSE', '播放地址带凭证，无法播放');\n  }\n  if (m[2] && m[2] !== '443') throw host.error('E_PARSE', '播放地址端口不是 443，无法播放');\n  return {\n    streams: [{\n      name: '原画',\n      url: src,\n      format: 'mp4',\n      headers: PLAY_HEADERS\n    }]\n  };\n}\n\nexport default { home: home, category: category, detail: detail, play: play };\n"
+  }
+}
