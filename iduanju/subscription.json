@@ -31,7 +31,7 @@
     {
       "id": "com.idj.twiclip",
       "name": "TwiClip 推特视频排行",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "video",
       "adult": true,
       "description": "TwiClip 推特视频排行：聚合 X/Twitter 视频，热门/24小时/7天/30天/最新收录/全部，40 条一页。",
