@@ -36,6 +36,15 @@
       "adult": true,
       "description": "TwiClip 推特视频排行：聚合 X/Twitter 视频，热门/24小时/7天/30天/最新收录/全部，40 条一页。",
       "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twiclip.idjplugin"
+    },
+    {
+      "id": "com.idj.pakhub",
+      "name": "PakHub",
+      "version": "1.0.0",
+      "type": "video",
+      "adult": true,
+      "description": "PakHub：PikPak 分享合集，最新收录 + 搜索，点开分享直接播里面的视频（原画/480P）。",
+      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/pakhub.idjplugin"
     }
   ]
 }
