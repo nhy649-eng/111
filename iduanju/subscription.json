@@ -11,24 +11,6 @@
       "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twixive.idjplugin"
     },
     {
-      "id": "com.idj.tw55app",
-      "name": "推特55APP",
-      "version": "1.0.1",
-      "type": "video",
-      "adult": true,
-      "description": "推特55APP：X/Twitter 视频应用后端（动态 .work 域名 + 游客登录 + AES 加密接口）。分类、排行、搜索、播放。",
-      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/tw55app.idjplugin"
-    },
-    {
-      "id": "com.idj.twapp",
-      "name": "推特APP",
-      "version": "1.0.1",
-      "type": "video",
-      "adult": true,
-      "description": "推特APP：X/Twitter 视频应用后端（动态 .work 域名 + 游客登录 + AES 加密接口）。分类、排行、搜索、播放直链。",
-      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twapp.idjplugin"
-    },
-    {
       "id": "com.idj.twss",
       "name": "推特涩涩",
       "version": "1.0.0",
@@ -45,6 +27,15 @@
       "adult": true,
       "description": "黑料网：网红明星黑料吃瓜爆料聚合，每日更新。主站 heiliao.com（需 VPN），国内镜像自动容灾。",
       "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/heiliao.idjplugin"
+    },
+    {
+      "id": "com.idj.twiclip",
+      "name": "TwiClip 推特视频排行",
+      "version": "1.0.0",
+      "type": "video",
+      "adult": true,
+      "description": "TwiClip 推特视频排行：聚合 X/Twitter 视频，热门/24小时/7天/30天/最新收录/全部，40 条一页。",
+      "manifest": "https://raw.githubusercontent.com/nhy649-eng/111/main/iduanju/twiclip.idjplugin"
     }
   ]
 }
