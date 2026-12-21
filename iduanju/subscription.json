@@ -13,7 +13,7 @@
     {
       "id": "com.idj.tw55app",
       "name": "推特55APP",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "video",
       "adult": true,
       "description": "推特55APP：X/Twitter 视频应用后端（动态 .work 域名 + 游客登录 + AES 加密接口）。分类、排行、搜索、播放。",
@@ -22,7 +22,7 @@
     {
       "id": "com.idj.twapp",
       "name": "推特APP",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "type": "video",
       "adult": true,
       "description": "推特APP：X/Twitter 视频应用后端（动态 .work 域名 + 游客登录 + AES 加密接口）。分类、排行、搜索、播放直链。",
